@@ -145,6 +145,18 @@ test('appendNewRows does not append anything when everything is a duplicate', as
   assert.equal(calls.append.length, 0);
 });
 
+test('appendNewRows deduplicates repeated URLs in the same scrape batch', async () => {
+  const rows = sampleRows();
+  const { client, calls } = fakeSheets({ existingColumn: [['URL']] });
+
+  const result = await appendNewRows({
+    spreadsheetId: 'S1', sheetName: 'Books', header: HEADER,
+    rows: [rows[0], rows[0], rows[1]], client,
+  });
+  assert.deepEqual(result, { added: 2, skipped: 1 });
+  assert.equal(calls.append[0].requestBody.values.length, 2);
+});
+
 test('sheet names with apostrophes are quoted correctly in A1 ranges', async () => {
   const { client, calls } = fakeSheets({ existingColumn: [], tabs: ["Bob's Books"] });
   await appendNewRows({ spreadsheetId: 'S1', sheetName: "Bob's Books", header: HEADER, rows: sampleRows(), client });

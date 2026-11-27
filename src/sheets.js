@@ -43,7 +43,13 @@ async function appendNewRows({ spreadsheetId, sheetName, header, rows, client, k
   }
 
   const known = new Set(existing.slice(1).map((cell) => cell[0]));
-  const fresh = rows.filter((row) => !known.has(row[URL_COLUMN_INDEX]));
+  const fresh = rows.filter((row) => {
+    const url = row[URL_COLUMN_INDEX];
+    if (!url || known.has(url)) return false;
+    // Also deduplicate within this scrape batch, not only against prior sheet rows.
+    known.add(url);
+    return true;
+  });
 
   if (fresh.length > 0) {
     await sheets.spreadsheets.values.append({
