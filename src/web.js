@@ -3,6 +3,7 @@ require('dotenv').config();
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const { spawn } = require('node:child_process');
 const { scrapeBooks } = require('./scraper');
 
 const page = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'));
@@ -48,6 +49,14 @@ function createServer({ scraper = scrapeBooks } = {}) {
   });
 }
 
+function openBrowser(url) {
+  const command = process.platform === 'win32' ? 'rundll32.exe' : process.platform === 'darwin' ? 'open' : 'xdg-open';
+  const args = process.platform === 'win32' ? ['url.dll,FileProtocolHandler', url] : [url];
+  const child = spawn(command, args, { detached: true, stdio: 'ignore', windowsHide: true });
+  child.on('error', (error) => console.warn(`Could not open a browser automatically: ${error.message}`));
+  child.unref();
+}
+
 if (require.main === module) {
   const port = Number(process.env.PORT || 3000);
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
@@ -56,7 +65,9 @@ if (require.main === module) {
   } else {
     const server = createServer();
     server.listen(port, '127.0.0.1', () => {
-      console.log(`Books Scraper is ready at http://127.0.0.1:${port}`);
+      const url = `http://127.0.0.1:${port}`;
+      console.log(`Books Scraper is ready at ${url}`);
+      openBrowser(url);
       console.log('Press Ctrl+C to stop.');
     });
   }

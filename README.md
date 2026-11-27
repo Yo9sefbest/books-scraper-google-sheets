@@ -29,13 +29,13 @@ The file is saved to `output/books.csv`.
 
 ## Try the web page
 
-Start the local demo server and open the address it prints:
+Start the local demo server. It opens the page in your default browser automatically:
 
 ```bash
 npm run web
 ```
 
-By default the page is at `http://127.0.0.1:3000`. Select how many pages to scrape and click **Gather books** to see book covers, prices, ratings, and stock status. The web demo displays results in your browser; use the CLI above when you want a CSV file or Google Sheets output. Set `PORT` to use a different local port.
+By default the page is at `http://127.0.0.1:3000`. If it does not open automatically, paste that address into your browser. Select how many pages to scrape and click **Gather books** to see book covers, prices, ratings, and stock status. The web demo displays results in your browser; use `npm start -- --csv-only` when you want a CSV file or `npm start` after configuring Google Sheets. Set `PORT` to use a different local port.
 
 ## Send the data to Google Sheets
 
