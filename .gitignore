@@ -1,0 +1,7 @@
+node_modules/
+.env
+# Never commit Google credentials!
+credentials.json
+*-credentials.json
+output/
+*.log

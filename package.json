@@ -1,0 +1,26 @@
+{
+  "name": "books-scraper-google-sheets",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Yo9sefbest/books-scraper-google-sheets.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Yo9sefbest/books-scraper-google-sheets/issues"
+  },
+  "homepage": "https://github.com/Yo9sefbest/books-scraper-google-sheets#readme",
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "dotenv": "^18.0.10",
+    "googleapis": "^190.0.0"
+  }
+}
