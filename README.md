@@ -11,9 +11,9 @@ The demo targets [books.toscrape.com](https://books.toscrape.com), a practice si
 - Polite delay between pages and a clear User-Agent
 - **Google Sheets output** via a service account: creates the tab and header if missing
 - **No duplicates**: rows whose URL is already in the sheet are skipped
-- Always saves a CSV copy (UTF-8 with BOM, so Excel shows `£` and Arabic correctly)
+- Always saves a CSV copy (UTF-8 with BOM)
 - Safe writes: values are stored as plain data, so scraped text can never become a spreadsheet formula
-- Works without Google: use `--csv-only`
+- Works without Google: use `--csv-only`d
 - Offline test suite (`npm test`) using saved HTML pages and a fake Sheets client
 
 ## Quick start (CSV only, no setup)
