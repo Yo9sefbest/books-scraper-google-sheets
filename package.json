@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "start": "node src/index.js",
+    "web": "node src/web.js",
     "test": "node --test"
   },
   "repository": {

@@ -7,6 +7,7 @@ const { parseListing, parsePrice } = require('../src/parser');
 const { scrapeBooks } = require('../src/scraper');
 const { toCsv, writeCsv } = require('../src/csv');
 const { appendNewRows } = require('../src/sheets');
+const { createServer } = require('../src/web');
 const { HEADER, URL_COLUMN_INDEX, toRow } = require('../src/format');
 
 const read = (name) => fs.readFileSync(path.join(__dirname, 'fixtures', name), 'utf8');
@@ -111,6 +112,39 @@ const sampleRows = () => {
   const { books } = parseListing(read('page1.html'), PAGE1_URL);
   return books.map((book) => toRow(book, '2026-01-01T00:00:00.000Z'));
 };
+
+test('web page serves and scrape API returns books for the selected page count', async (t) => {
+  let requestedPages;
+  const server = createServer({ scraper: async (options) => {
+    requestedPages = options.maxPages;
+    return [{ title: 'A test book' }];
+  } });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve())));
+  const base = `http://127.0.0.1:${server.address().port}`;
+
+  const page = await fetch(base);
+  assert.equal(page.status, 200);
+  assert.match(await page.text(), /Good books/);
+
+  const response = await fetch(`${base}/api/scrape`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pages: 3 }),
+  });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { books: [{ title: 'A test book' }] });
+  assert.equal(requestedPages, 3);
+});
+
+test('web scrape API rejects page counts outside its allowed range', async (t) => {
+  const server = createServer({ scraper: async () => { throw new Error('should not scrape'); } });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve())));
+  const response = await fetch(`http://127.0.0.1:${server.address().port}/api/scrape`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pages: 11 }),
+  });
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), { error: 'Choose between 1 and 10 pages.' });
+});
 
 test('appendNewRows creates the tab and header on a brand-new sheet', async () => {
   const { client, calls } = fakeSheets({ tabs: [], existingColumn: [] });

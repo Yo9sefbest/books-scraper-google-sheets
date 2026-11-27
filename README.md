@@ -27,6 +27,16 @@ node src/index.js --csv-only --pages 2
 
 The file is saved to `output/books.csv`.
 
+## Try the web page
+
+Start the local demo server and open the address it prints:
+
+```bash
+npm run web
+```
+
+By default the page is at `http://127.0.0.1:3000`. Select how many pages to scrape and click **Gather books** to see book covers, prices, ratings, and stock status. The web demo displays results in your browser; use the CLI above when you want a CSV file or Google Sheets output. Set `PORT` to use a different local port.
+
 ## Send the data to Google Sheets
 
 1. Open the [Google Cloud Console](https://console.cloud.google.com/), create a project, and enable the **Google Sheets API**.
@@ -58,11 +68,14 @@ Because duplicates are skipped, a cron job is enough. For example, every day at 
 ```
 src/
   index.js     command-line entry point
+  web.js       local web server and scrape API
   scraper.js   downloading pages (retries) and following pagination
   parser.js    HTML to data (Cheerio), no network, easy to test
   sheets.js    Google Sheets writer with duplicate detection
   csv.js       CSV export
   format.js    column layout shared by Sheets and CSV
+public/
+  index.html   browser interface for the local demo
 test/          offline tests with saved HTML fixtures
 ```
 
